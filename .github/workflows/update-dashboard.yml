@@ -54,28 +54,28 @@ jobs:
         env:
           TARGET_BRANCH: ${{ inputs.target_branch || 'main' }}
         run: |
+          README_ARGS=()
           if [ "${TARGET_BRANCH}" = "performance-results" ]; then
             LINK_MODE="relative"
-            README_ARGS=""
           else
             LINK_MODE="github"
             cp README.md "${RUNNER_TEMP}/dashboard-readme.md"
-            README_ARGS="--readme ${RUNNER_TEMP}/dashboard-readme.md"
+            README_ARGS=(--readme "${RUNNER_TEMP}/dashboard-readme.md")
           fi
           rm -rf "${RUNNER_TEMP}/dashboard-out"
           mkdir -p "${RUNNER_TEMP}/dashboard-out/doc/dashboard"
           if [ "${{ steps.results_branch.outputs.exists }}" = "true" ]; then
-            RESULTS_ARGS="--results-ref refs/remotes/origin/performance-results"
+            RESULTS_ARGS=(--results-ref refs/remotes/origin/performance-results)
           else
             mkdir -p "${RUNNER_TEMP}/empty-results"
-            RESULTS_ARGS="--results-dir ${RUNNER_TEMP}/empty-results"
+            RESULTS_ARGS=(--results-dir "${RUNNER_TEMP}/empty-results")
           fi
           python3 framework/generate_dashboard.py \
-            ${RESULTS_ARGS} \
+            "${RESULTS_ARGS[@]}" \
             --report-link-mode "${LINK_MODE}" \
             --output "${RUNNER_TEMP}/dashboard-out/DASHBOARD.md" \
             --history-dir "${RUNNER_TEMP}/dashboard-out/doc/dashboard" \
-            ${README_ARGS}
+            "${README_ARGS[@]}"
 
       - name: Publish dashboard updates
         env:

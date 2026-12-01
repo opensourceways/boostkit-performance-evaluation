@@ -191,7 +191,10 @@ def test_compute_score_filters_neutral_and_supports_geomean() -> None:
     assert fcount == 1
 
 
-def test_collect_and_render_dashboard(tmp_path: Path) -> None:
+def test_collect_and_render_dashboard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
     repo, results = _build_sample_repo(tmp_path)
     registered, archive, cat_order, cfg = gd.collect_dashboard_rows(
         repo, results_ref=None, results_dir=results

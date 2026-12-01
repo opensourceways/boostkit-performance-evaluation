@@ -151,10 +151,12 @@ jobs:
               echo "has_arm=$(python3 -c 'import json,sys; print(str(bool(json.loads(sys.argv[1])["include"])).lower())' "${filtered}")" >> "${GITHUB_OUTPUT}"
             fi
           done
-          echo '### Execution matrix' >> "${GITHUB_STEP_SUMMARY}"
-          echo '```json' >> "${GITHUB_STEP_SUMMARY}"
-          echo "${matrix}" | python3 -m json.tool >> "${GITHUB_STEP_SUMMARY}"
-          echo '```' >> "${GITHUB_STEP_SUMMARY}"
+          {
+            echo '### Execution matrix'
+            echo '```json'
+            echo "${matrix}" | python3 -m json.tool
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
 
   performance_x86:
     name: Test ${{ matrix.software }} ${{ matrix.version }} (x86_64)
