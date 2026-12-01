@@ -24,4 +24,4 @@ python3 framework/catalog.py validate
 python3 -m pytest framework/tests
 ```
 
-新增或迁移软件时，请参考 [软件测试接入指南](doc/SOFTWARE_INTEGRATION.md)。
+新增或迁移软件时，请参考 [软件测试接入指南](doc/SOFTWARE_INTEGRATION.md)
