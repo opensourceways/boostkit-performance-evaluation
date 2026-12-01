@@ -1,0 +1,111 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches-ignore:
+      - performance-results
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    name: Validate catalog & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install framework test dependencies
+        run: python3 -m pip install 'PyYAML==6.0.2' 'pytest>=8.0,<10.0'
+
+      - name: Validate YAML syntax
+        run: |
+          python3 -c '
+          import pathlib, yaml
+          files = (
+              list(pathlib.Path("config").glob("*.yaml"))
+              + list(pathlib.Path(".github/workflows").glob("*.yml"))
+              + list(pathlib.Path("software").glob("*/*/case.yaml"))
+          )
+          for path in sorted(files):
+              yaml.safe_load(path.read_text(encoding="utf-8"))
+          print(f"Validated {len(files)} YAML files.")
+          '
+
+      - name: Validate software catalog and matrix
+        run: |
+          python3 framework/catalog.py validate
+          python3 framework/catalog.py matrix --software all --version all --architecture all > /dev/null
+
+      - name: Syntax check changed shell and Python files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mapfile -t CHANGED < <(git diff --name-only --diff-filter=ACMR "${BASE_SHA}...${HEAD_SHA}")
+          for file in "${CHANGED[@]}"; do
+            [ -f "${file}" ] || continue
+            case "${file}" in
+              *.sh)
+                echo "[bash -n] ${file}"
+                bash -n "${file}"
+                ;;
+              *.py)
+                echo "[py_compile] ${file}"
+                python3 -m py_compile "${file}"
+                ;;
+            esac
+          done
+
+      - name: Run framework and script unit tests
+        run: |
+          python3 -m pytest framework/tests .github/scripts/test_persist_result.py -v
+
+      - name: Run unit tests for modified software packages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mapfile -t TEST_DIRS < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...${HEAD_SHA}" \
+              | awk -F/ '$1 == "software" && NF >= 3 { print $1 "/" $2 "/" $3 "/tests" }' \
+              | sort -u \
+              | while IFS= read -r dir; do
+                  if [ -d "${dir}" ]; then
+                    printf '%s\n' "${dir}"
+                  fi
+                done
+          )
+          if [ "${#TEST_DIRS[@]}" -eq 0 ]; then
+            echo "No modified software test directories."
+            exit 0
+          fi
+          echo "Running software tests: ${TEST_DIRS[*]}"
+          python3 -m pytest "${TEST_DIRS[@]}" -v
+
+  actionlint:
+    name: Lint GitHub workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run actionlint
+        uses: raven-actions/actionlint@v2.1.2
