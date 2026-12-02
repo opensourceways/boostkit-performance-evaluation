@@ -99,8 +99,16 @@ jobs:
             cp "${RUNNER_TEMP}/dashboard-readme.md" "${WORKTREE}/README.md"
             git -C "${WORKTREE}" add README.md
           fi
-          git -C "${WORKTREE}" config user.name "github-actions[bot]"
-          git -C "${WORKTREE}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ACTOR_NAME="${GITHUB_ACTOR}"
+          ACTOR_EMAIL="$(gh api "users/${ACTOR_NAME}" --jq '.email // empty' 2>/dev/null || true)"
+          case "${ACTOR_EMAIL}" in
+            ""|null|*@users.noreply.github.com)
+              ACTOR_NAME="$(git log -n 1 --format='%an' refs/remotes/origin/main)"
+              ACTOR_EMAIL="$(git log -n 1 --format='%ae' refs/remotes/origin/main)"
+              ;;
+          esac
+          git -C "${WORKTREE}" config user.name "${ACTOR_NAME}"
+          git -C "${WORKTREE}" config user.email "${ACTOR_EMAIL}"
           git -C "${WORKTREE}" add DASHBOARD.md doc/dashboard
           if git -C "${WORKTREE}" diff --cached --quiet; then
             echo "Dashboard files are already up to date."
