@@ -103,8 +103,16 @@ jobs:
           ACTOR_EMAIL="$(gh api "users/${ACTOR_NAME}" --jq '.email // empty' 2>/dev/null || true)"
           case "${ACTOR_EMAIL}" in
             ""|null|*@users.noreply.github.com)
-              ACTOR_NAME="$(git log -n 1 --format='%an' refs/remotes/origin/main)"
-              ACTOR_EMAIL="$(git log -n 1 --format='%ae' refs/remotes/origin/main)"
+              while IFS=$'\t' read -r candidate_name candidate_email; do
+                case "${candidate_email}" in
+                  ""|*@users.noreply.github.com) continue ;;
+                  *)
+                    ACTOR_NAME="${candidate_name}"
+                    ACTOR_EMAIL="${candidate_email}"
+                    break
+                    ;;
+                esac
+              done < <(git log -n 50 --format='%an%x09%ae' refs/remotes/origin/main)
               ;;
           esac
           git -C "${WORKTREE}" config user.name "${ACTOR_NAME}"
