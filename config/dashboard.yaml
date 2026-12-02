@@ -14,17 +14,17 @@ results_branch: performance-results
 aggregation: mean
 
 category_labels:
-  Bigdata: 大数据
-  AI: AI / 搜推广
-  Database: 数据库
-  Storage: 存储
-  Media: 多媒体
-  Middleware: 应用中间件
-  Virtualization: 容器 / 虚拟化
-  HPC: HPC / 基础库
-  Toolchain: 编译器工具链
   Acceleration: 加速库
+  AI: 鲲鹏 AI
+  Bigdata: 大数据
+  Database: 数据库
+  HPC: 搜推广
+  Media: 媒体
+  Middleware: 应用中间件
   Others: 其他
+  Storage: 存储
+  Toolchain: 编译器工具链
+  Virtualization: 容器 / 虚拟化
 
 # Core components highlighted with a star marker in the overview table.
 core_software:
