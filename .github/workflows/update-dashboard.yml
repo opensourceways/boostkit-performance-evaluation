@@ -1,9 +1,11 @@
 name: Update performance dashboard
 
 on:
-  push:
-    branches:
-      - performance-results
+  workflow_run:
+    workflows:
+      - "Blue: Manual performance evaluation"
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       target_branch:
@@ -24,6 +26,7 @@ concurrency:
 
 jobs:
   update-dashboard:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main branch
