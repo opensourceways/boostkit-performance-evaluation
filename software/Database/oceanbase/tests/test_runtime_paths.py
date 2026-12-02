@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "oceanbase_test.sh"
@@ -17,7 +20,7 @@ def test_runner_deployment_socket_fits() -> None:
             f"{architecture}/38360609746-1"
         )
         completed = subprocess.run(
-            ["bash", "-c", 'source "$1"; configure_runtime_paths; printf "%s" "$OB_DEPLOY_HOME"',
+            [BASH_BIN, "-c", 'source "$1"; configure_runtime_paths; printf "%s" "$OB_DEPLOY_HOME"',
              "bash", str(SCRIPT)],
             env={**os.environ, "PERF_WORK_DIR": work_dir},
             capture_output=True,
@@ -32,7 +35,7 @@ def test_runner_deployment_socket_fits() -> None:
 def test_overlong_socket_path_fails_before_creating_workdir(tmp_path: Path) -> None:
     work_dir = tmp_path / ("long-name-" * 12)
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; initialize_runtime', "bash", str(SCRIPT)],
+        [BASH_BIN, "-c", 'source "$1"; initialize_runtime', "bash", str(SCRIPT)],
         env={**os.environ, "PERF_RUN_ID": "path-test", "PERF_WORK_DIR": str(work_dir),
              "RESULTS_DIR": str(tmp_path / "results")},
         capture_output=True,

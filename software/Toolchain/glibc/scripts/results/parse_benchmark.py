@@ -101,7 +101,7 @@ def main() -> int:
         return 1
     try:
         results = extract_metrics(directory)
-    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         print(f"[glibc-parse] ERROR: {exc}", file=sys.stderr)
         return 1
     payload = {

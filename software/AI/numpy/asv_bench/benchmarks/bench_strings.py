@@ -1,16 +1,16 @@
-import operator
+import operator as op_module
 
 import numpy as np
 
 from .common import Benchmark
 
 _OPERATORS = {
-    '==': operator.eq,
-    '!=': operator.ne,
-    '<': operator.lt,
-    '<=': operator.le,
-    '>': operator.gt,
-    '>=': operator.ge,
+    '==': op_module.eq,
+    '!=': op_module.ne,
+    '<': op_module.lt,
+    '<=': op_module.le,
+    '>': op_module.gt,
+    '>=': op_module.ge,
 }
 
 

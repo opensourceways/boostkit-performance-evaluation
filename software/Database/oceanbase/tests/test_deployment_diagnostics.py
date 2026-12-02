@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 CASE_DIR = Path(__file__).resolve().parents[1]
@@ -22,7 +25,7 @@ def run_shell(tmp_path: Path, command: str, helpers: dict[str, str]) -> subproce
         binary.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
         binary.chmod(0o755)
     return subprocess.run(
-        ["bash", "-c",
+        [BASH_BIN, "-c",
          f'source "$1"; source "$2"; configure_runtime_paths; {command}',
          "bash", str(SCRIPT), str(BASE)],
         env={**os.environ, "PERF_WORK_DIR": str(tmp_path / "work"),

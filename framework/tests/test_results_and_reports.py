@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 
@@ -23,6 +24,8 @@ from normalize_results import ResultValidationError, normalize, validate_stage_o
 from prepare_result_history import prepare
 from process_scanner import matching_processes, references_root
 from reporting import render_comparison, render_single, render_summary
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 def normalized_result(architecture: str, higher: float, lower: float) -> dict:
@@ -1137,7 +1140,7 @@ def test_result_history_publisher_creates_an_independent_branch(tmp_path: Path) 
         "GITHUB_RUN_ATTEMPT": "1",
     })
     subprocess.run(
-        ["bash", str(publisher), str(source), "performance-results"],
+        [BASH_BIN, str(publisher), str(source), "performance-results"],
         cwd=repository,
         env=environment,
         check=True,
@@ -1156,7 +1159,7 @@ def test_result_history_publisher_creates_an_independent_branch(tmp_path: Path) 
     assert "README.md" in tree
     assert "main-only.txt" not in tree
     duplicate = subprocess.run(
-        ["bash", str(publisher), str(source), "performance-results"],
+        [BASH_BIN, str(publisher), str(source), "performance-results"],
         cwd=repository,
         env=environment,
         capture_output=True,
@@ -1170,7 +1173,6 @@ def test_cleanup_failure_is_persisted(tmp_path: Path) -> None:
     atomic_write_json(tmp_path / "status.json", {"status": "passed", "cleanup_status": "pending"})
     atomic_write_json(tmp_path / "normalized_result.json", {"status": "passed"})
     mark(tmp_path, "failure")
-    import json
 
     status = json.loads((tmp_path / "status.json").read_text(encoding="utf-8"))
     normalized = json.loads((tmp_path / "normalized_result.json").read_text(encoding="utf-8"))

@@ -79,12 +79,20 @@ void print_isa_macros() {
 // are exact small integers, so the comparison is a plain tolerance check.
 bool check_gemm() {
     constexpr int n = 64;
+    constexpr int kRowScaleA = 7;
+    constexpr int kColScaleA = 13;
+    constexpr int kModA = 17;
+    constexpr float kOffsetA = 8.0F;
+    constexpr int kRowScaleB = 5;
+    constexpr int kColScaleB = 3;
+    constexpr int kModB = 11;
+    constexpr float kOffsetB = 5.0F;
     Eigen::MatrixXf a(n, n);
     Eigen::MatrixXf b(n, n);
     for (int row = 0; row < n; ++row) {
         for (int column = 0; column < n; ++column) {
-            a(row, column) = static_cast<float>((row * 7 + column * 13) % 17) - 8.0F;
-            b(row, column) = static_cast<float>((row * 5 + column * 3) % 11) - 5.0F;
+            a(row, column) = static_cast<float>((row * kRowScaleA + column * kColScaleA) % kModA) - kOffsetA;
+            b(row, column) = static_cast<float>((row * kRowScaleB + column * kColScaleB) % kModB) - kOffsetB;
         }
     }
     Eigen::MatrixXf c = a * b;

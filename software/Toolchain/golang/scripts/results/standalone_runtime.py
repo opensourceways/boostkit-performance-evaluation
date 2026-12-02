@@ -137,7 +137,7 @@ def record_build_info(
     actual_version_file: Path,
     architecture: str,
     run_id: str,
-    gcc_version: str,
+    compiler_gcc_version: str,
     release_url: str,
 ) -> None:
     actual_version = actual_version_file.read_text(encoding="utf-8").strip()
@@ -153,7 +153,7 @@ def record_build_info(
             "actual_version": actual_version,
             "architecture": architecture,
             "run_id": run_id,
-            "gcc_version": gcc_version,
+            "gcc_version": compiler_gcc_version,
             "release_url": release_url,
             "installation_method": "official precompiled binary distribution",
         },

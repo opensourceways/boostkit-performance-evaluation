@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "builders" / "base.sh"
@@ -29,7 +32,7 @@ def test_release_tag_is_accepted_when_an_older_tag_shares_its_commit(tmp_path: P
     results_dir = tmp_path / "results"
     results_dir.mkdir()
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; configure_runtime_paths; prepare_folly_source',
+        [BASH_BIN, "-c", 'source "$1"; configure_runtime_paths; prepare_folly_source',
          "bash", str(SCRIPT)],
         env={**os.environ, "SOFTWARE_VERSION": "2022.11.14.00", "PERF_RUN_ID": "test",
              "PERF_WORK_DIR": str(work_dir), "RESULTS_DIR": str(results_dir),

@@ -12,7 +12,10 @@ from __future__ import annotations
 import hashlib
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 COMMON = CASE_DIR / "scripts" / "common.sh"
@@ -31,7 +34,7 @@ def run_shell(script: str, tmp_path: Path, **extra: str) -> subprocess.Completed
         "PERF_PROXY": "",
     } | extra
     return subprocess.run(
-        ["bash", "-c", script], env=environment,
+        [BASH_BIN, "-c", script], env=environment,
         capture_output=True, text=True, check=False,
     )
 

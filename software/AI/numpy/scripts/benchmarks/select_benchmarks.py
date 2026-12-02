@@ -417,8 +417,8 @@ def main(argv: list[str]) -> int:
             sys.stdout.write("".join(entry["regex"] + "\n" for entry in entries))
             sys.stdout.flush()
         except BrokenPipeError:  # e.g. `| head`, keep stdout quiet at shutdown
-            devnull = os.open(os.devnull, os.O_WRONLY)
-            os.dup2(devnull, sys.stdout.fileno())
+            with open(os.devnull, "wb") as devnull:
+                os.dup2(devnull.fileno(), sys.stdout.fileno())
             return EXIT_OK
 
     if args.emit_expected is not None:

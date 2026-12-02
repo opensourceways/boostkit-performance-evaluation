@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import shutil
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "results" / "run_sra_benchmark.py"
@@ -24,7 +27,7 @@ RUNTIME_SPEC.loader.exec_module(RUNTIME)
 def test_only_hnswlib_080_is_accepted(tmp_path: Path) -> None:
     script = Path(__file__).resolve().parents[1] / "hnswlib_test.sh"
     completed = subprocess.run(
-        ["bash", str(script), "--version", "0.9.0", "--results-dir", str(tmp_path)],
+        [BASH_BIN, str(script), "--version", "0.9.0", "--results-dir", str(tmp_path)],
         capture_output=True,
         text=True,
         check=False,

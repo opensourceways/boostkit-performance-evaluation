@@ -8,12 +8,15 @@ import json
 import os
 import re
 import subprocess
+import shutil
 import tarfile
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = CASE_DIR / "scripts"
@@ -75,7 +78,7 @@ def test_stage_scripts_do_not_depend_on_builder_only_functions() -> None:
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_x265',
             "bash",
@@ -97,7 +100,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     result = subprocess.run(
-        ["bash", str(CASE_DIR / "x265_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "x265_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,
@@ -134,7 +137,7 @@ def _extract_source_archive(
     )
     wget.chmod(0o755)
     return subprocess.run(
-        ["bash", "-c", 'source "$1"; prepare_x265_source_archive', "bash",
+        [BASH_BIN, "-c", 'source "$1"; prepare_x265_source_archive', "bash",
          str(SCRIPT_DIR / "builders" / "base.sh")],
         env={
             **os.environ,

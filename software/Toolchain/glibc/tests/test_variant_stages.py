@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import shutil
 from pathlib import Path
 
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 RESULTS_DIR = CASE_DIR / "scripts" / "results"
@@ -41,7 +44,7 @@ def test_case_yaml_stages_use_split_scripts() -> None:
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_glibc',
             "bash",
@@ -63,7 +66,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     result = subprocess.run(
-        ["bash", str(CASE_DIR / "glibc_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "glibc_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,

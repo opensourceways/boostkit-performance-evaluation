@@ -29,10 +29,13 @@ import os
 import re
 import statistics
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 COMMON = CASE_DIR / "scripts" / "common.sh"
@@ -199,7 +202,7 @@ def run_shell(
         "IMAGE_ARCH": image_architecture(),
     } | extra
     return subprocess.run(
-        ["bash", "-c", script],
+        [BASH_BIN, "-c", script],
         env=environment,
         capture_output=True,
         text=True,

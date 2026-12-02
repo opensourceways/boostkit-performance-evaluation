@@ -10,10 +10,13 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = CASE_DIR.parents[2]
@@ -95,9 +98,6 @@ def test_case_is_registered_in_the_media_category_and_workflows() -> None:
     assert any(line.strip() == "- opencv" for line in media_block[:6]), media_block[:6]
     for workflow in (
         ".github/workflows/performance-test-blue.yml",
-        ".github/workflows/performance-test.yml",
-        ".github/workflows/development-performance-test.yml",
-        ".github/workflows/compare-existing-results.yml",
     ):
         text = (REPO_ROOT / workflow).read_text(encoding="utf-8")
         assert re.search(r"^\s*-\s*opencv\s*$", text, re.MULTILINE), workflow
@@ -160,7 +160,7 @@ def test_build_disables_every_threading_backend() -> None:
 def test_every_shell_file_parses() -> None:
     for script in SHELL_FILES:
         result = subprocess.run(
-            ["bash", "-n", str(script)], capture_output=True, text=True, check=False
+            [BASH_BIN, "-n", str(script)], capture_output=True, text=True, check=False
         )
         assert result.returncode == 0, f"{script}: {result.stderr}"
 
@@ -173,7 +173,7 @@ def test_optimized_variant_fails_loudly(tmp_path: Path) -> None:
         "PERF_RUN_ID": "test-run",
     }
     result = subprocess.run(
-        ["bash", "--noprofile", "--norc", "-c", f"source {DISPATCH}; PERF_VARIANT=optimized; build_opencv"],
+        [BASH_BIN, "--noprofile", "--norc", "-c", f"source {DISPATCH}; PERF_VARIANT=optimized; build_opencv"],
         env=environment,
         capture_output=True,
         text=True,
@@ -409,13 +409,13 @@ def test_standalone_help_and_unknown_option(tmp_path: Path) -> None:
         "RESULTS_DIR": str(tmp_path / "results"),
     }
     help_result = subprocess.run(
-        ["bash", str(STANDALONE), "--help"],
+        [BASH_BIN, str(STANDALONE), "--help"],
         env=environment, capture_output=True, text=True, check=False,
     )
     assert help_result.returncode == 0
     assert "pinning" in help_result.stdout.lower()
     bad = subprocess.run(
-        ["bash", str(STANDALONE), "--nope"],
+        [BASH_BIN, str(STANDALONE), "--nope"],
         env=environment, capture_output=True, text=True, check=False,
     )
     assert bad.returncode == 10

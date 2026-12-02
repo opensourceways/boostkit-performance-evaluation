@@ -9,8 +9,11 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+import shutil
 import sys
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 try:
     import yaml
@@ -31,8 +34,8 @@ def inspect(case_file: Path) -> list[str]:
 
     try:
         case = yaml.safe_load(case_file.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
-        return [f"无法读取 case YAML：{exc}"]
+    except (OSError, yaml.YAMLError) as error:
+        return [f"无法读取 case YAML：{error}"]
     if not isinstance(case, dict):
         return ["case YAML 顶层必须是对象"]
     if case.get("name") != case_dir.name:
@@ -117,7 +120,7 @@ def inspect(case_file: Path) -> list[str]:
         errors.append("metrics 必须声明 definitions 或 collection")
 
     for script in sorted(case_dir.rglob("*.sh")):
-        checked = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, check=False)
+        checked = subprocess.run([BASH_BIN, "-n", str(script)], capture_output=True, text=True, check=False)
         if checked.returncode:
             errors.append(f"{script.relative_to(case_dir)} 存在 Shell 语法错误：{checked.stderr.strip()}")
     return errors

@@ -7,12 +7,15 @@ import json
 import os
 import re
 import subprocess
+import shutil
 import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 import tomllib
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = CASE_DIR / "scripts"
@@ -135,7 +138,7 @@ def test_extra_repeat_fails_instead_of_changing_the_median() -> None:
 def test_go_module_proxy_selection(direct_network: str, expected_proxy: str) -> None:
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; configure_go_environment; printf "%s" "$GOPROXY"',
             "bash",
@@ -185,7 +188,7 @@ def test_bent_runner_preserves_original_stdout_before_cleanup(tmp_path: Path) ->
     )
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             command,
             "bash",
@@ -232,7 +235,7 @@ def test_missing_local_bent_cache_uses_network_fallback(tmp_path: Path) -> None:
     missing_cache = tmp_path / "missing-cache"
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; GO_RUNTIME_DIR="$2"; copy_bent_module_cache',
             "bash",
@@ -392,7 +395,7 @@ def test_stage_scripts_do_not_depend_on_builder_only_functions() -> None:
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_golang',
             "bash",
@@ -410,7 +413,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     completed = subprocess.run(
-        ["bash", str(CASE_DIR / "golang_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "golang_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,

@@ -95,8 +95,10 @@ def load_evidence(path: Path) -> dict[str, object]:
         return json.loads(path.read_text(encoding="utf-8"))
     except OSError as error:
         fail(f"cannot read the repetition evidence {path}: {error}")
+        raise SystemExit(1) from error
     except json.JSONDecodeError as error:
         fail(f"invalid repetition evidence {path}: {error}")
+        raise SystemExit(1) from error
 
 
 def read_log(path: Path) -> list[str]:
@@ -104,6 +106,7 @@ def read_log(path: Path) -> list[str]:
         return path.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError as error:
         fail(f"cannot read the measurement log {path}: {error}")
+        raise SystemExit(1) from error
 
 
 def check_labels(

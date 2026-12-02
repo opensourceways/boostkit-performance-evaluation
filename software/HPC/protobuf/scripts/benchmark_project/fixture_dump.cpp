@@ -22,9 +22,11 @@ void write_fixture(const std::filesystem::path &directory, const std::string &na
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
+    constexpr int kExpectedArgCount = 2;
+    constexpr int kUsageExitCode = 2;
+    if (argc != kExpectedArgCount) {
         std::cerr << "usage: protobuf_fixture_dump OUTPUT_DIR\n";
-        return 2;
+        return kUsageExitCode;
     }
     try {
         const std::filesystem::path directory(argv[1]);

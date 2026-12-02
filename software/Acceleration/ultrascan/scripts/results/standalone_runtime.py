@@ -757,8 +757,8 @@ def render_report(result: dict[str, Any]) -> str:
         "| 场景 | Mean throughput (Mbit/s) |",
         "|---|---:|",
     ])
-    for metric_name, metric in result.get("results", {}).items():
-        label = SCENARIO_LABELS.get(metric_name, metric_name)
+    for scenario_metric, metric in result.get("results", {}).items():
+        label = SCENARIO_LABELS.get(scenario_metric, scenario_metric)
         lines.append(f"| {label} | {metric['value']} |")
     if result.get("error"):
         lines.extend(["", "## 错误", "", markdown_cell(result["error"])])

@@ -2,7 +2,10 @@
 
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 ENVOY_DIR = Path(__file__).resolve().parents[1]
 COMMON = ENVOY_DIR / "scripts" / "common.sh"
@@ -17,7 +20,7 @@ def _run(script: str, **overrides: str) -> subprocess.CompletedProcess[str]:
     }
     env.update(overrides)
     return subprocess.run(
-        ["bash", "-c", f'source "{COMMON}"; {script}'],
+        [BASH_BIN, "-c", f'source "{COMMON}"; {script}'],
         env=env,
         capture_output=True,
         text=True,

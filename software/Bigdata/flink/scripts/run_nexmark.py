@@ -9,12 +9,15 @@ import os
 import re
 import signal
 import subprocess
+import shutil
 import sys
 import time
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
 from results.parse_benchmark import BENCH_EVENTS, QUERIES, RESULT_RE, parse_result
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 WARMUP_EVENTS = 500_000
 BENCH_TPS = 1_000_000
@@ -98,7 +101,7 @@ def run_query(home: Path, port: int, phase: str, query: str, log_path: Path) -> 
     env["NEXMARK_HOME"] = str(home)
     with log_path.open("w+", encoding="utf-8") as output:
         process = subprocess.Popen(
-            ["bash", "bin/run_query.sh", query], cwd=home, env=env,
+            [BASH_BIN, "bin/run_query.sh", query], cwd=home, env=env,
             stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
         )
         finished_at: float | None = None

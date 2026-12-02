@@ -7,10 +7,13 @@ import json
 import os
 import statistics
 import subprocess
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = CASE_DIR / "scripts"
@@ -123,7 +126,7 @@ def test_optimized_builder_fails_explicitly() -> None:
 
 def test_container_name_and_uid_flags() -> None:
     result = subprocess.run(
-        ["bash", "-c", 'source "$1"; PERF_RUN_ID=42-1; EXPECTED_ARCH=aarch64; configure_runtime_paths; printf "%s\\n" "$FFMPEG_CONTAINER_NAME"',
+        [BASH_BIN, "-c", 'source "$1"; PERF_RUN_ID=42-1; EXPECTED_ARCH=aarch64; configure_runtime_paths; printf "%s\\n" "$FFMPEG_CONTAINER_NAME"',
          "bash", str(SCRIPTS / "common.sh")],
         env={**os.environ, "PERF_WORK_DIR": "/tmp/ffmpeg-name-work", "RESULTS_DIR": "/tmp/ffmpeg-name-results",
              "FFMPEG_VIDEO_DIR": "/tmp"},

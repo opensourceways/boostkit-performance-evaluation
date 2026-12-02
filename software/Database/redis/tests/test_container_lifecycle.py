@@ -5,7 +5,10 @@ from __future__ import annotations
 import os
 import hashlib
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 CASE_DIR = Path(__file__).resolve().parents[1]
@@ -23,7 +26,7 @@ def run_shell(script: str, work_dir: Path, **overrides: str) -> subprocess.Compl
         "EXPECTED_ARCH": os.uname().machine,
     } | overrides
     return subprocess.run(
-        ["bash", "-c", script], env=environment,
+        [BASH_BIN, "-c", script], env=environment,
         capture_output=True, text=True, check=False,
     )
 

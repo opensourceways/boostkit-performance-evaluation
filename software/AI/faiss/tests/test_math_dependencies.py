@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
+
 
 SCRIPT = Path(__file__).resolve().parents[1] / "faiss_test.sh"
 
@@ -40,7 +42,7 @@ def test_existing_mkl_is_discovered_and_linked(tmp_path: Path) -> None:
         "TMPDIR": str(tmp_path),
     }
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; prepare_math_library', "faiss-test", str(SCRIPT)],
+        [BASH_BIN, "-c", 'source "$1"; prepare_math_library', "faiss-test", str(SCRIPT)],
         env=env,
         text=True,
         capture_output=True,
@@ -56,7 +58,7 @@ def test_incomplete_mkl_is_not_accepted(tmp_path: Path) -> None:
     (root / "lib").mkdir()
     (root / "include" / "mkl.h").touch()
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; locate_mkl', "faiss-test", str(SCRIPT)],
+        [BASH_BIN, "-c", 'source "$1"; locate_mkl', "faiss-test", str(SCRIPT)],
         env=os.environ | {"MKLROOT": str(root), "PERF_WORK_DIR": str(tmp_path)},
         text=True,
         capture_output=True,
@@ -75,7 +77,7 @@ def test_incomplete_mkl_is_not_accepted(tmp_path: Path) -> None:
 def test_benchmark_profile_selects_build_targets(profile: str, expected: list[str]) -> None:
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; configure_benchmark_profile; printf "%s\\n" "${ACTIVE_ALGORITHMS[@]}"',
             "faiss-test",
@@ -92,7 +94,7 @@ def test_benchmark_profile_selects_build_targets(profile: str, expected: list[st
 
 def test_invalid_benchmark_profile_fails() -> None:
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; configure_benchmark_profile', "faiss-test", str(SCRIPT)],
+        [BASH_BIN, "-c", 'source "$1"; configure_benchmark_profile', "faiss-test", str(SCRIPT)],
         env=os.environ | {"FAISS_BENCH_PROFILE": "other"},
         text=True,
         capture_output=True,

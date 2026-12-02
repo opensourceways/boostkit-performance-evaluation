@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 PARSER = CASE_DIR / "scripts" / "results" / "parse_benchmark.py"
@@ -44,7 +47,7 @@ def test_case_yaml_stages_use_split_scripts() -> None:
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_gcc',
             "bash",
@@ -66,7 +69,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     result = subprocess.run(
-        ["bash", str(CASE_DIR / "gcc_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "gcc_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,
@@ -95,7 +98,7 @@ def test_spec_configuration_uses_selected_version(tmp_path: Path, version: str) 
         )
         result = subprocess.run(
             [
-                "bash", "-c", command, "bash",
+                BASH_BIN, "-c", command, "bash",
                 str(CASE_DIR / "scripts/stages/test.sh"), version,
                 str(compiler_dir), str(config_dir.parent), config_name,
                 str(output_config), str(result_dir),

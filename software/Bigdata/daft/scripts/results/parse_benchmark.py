@@ -53,7 +53,7 @@ def main() -> int:
         source, manifest, revision, sf, rounds, output = sys.argv[1:]
         result = parse(Path(source), Path(manifest), Path(revision), int(sf), int(rounds))
         Path(output).write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    except (OSError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         print(f"[daft-parse] ERROR: {error}", file=sys.stderr)
         return 1
     print("[daft-parse] normalized 22 official TPC-H query times")
