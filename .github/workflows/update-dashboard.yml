@@ -1,9 +1,11 @@
 name: Update performance dashboard
 
 on:
-  push:
-    branches:
-      - performance-results
+  workflow_run:
+    workflows:
+      - "Blue: Manual performance evaluation"
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       target_branch:
@@ -24,6 +26,7 @@ concurrency:
 
 jobs:
   update-dashboard:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main branch
@@ -96,8 +99,24 @@ jobs:
             cp "${RUNNER_TEMP}/dashboard-readme.md" "${WORKTREE}/README.md"
             git -C "${WORKTREE}" add README.md
           fi
-          git -C "${WORKTREE}" config user.name "github-actions[bot]"
-          git -C "${WORKTREE}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ACTOR_NAME="${GITHUB_ACTOR}"
+          ACTOR_EMAIL="$(gh api "users/${ACTOR_NAME}" --jq '.email // empty' 2>/dev/null || true)"
+          case "${ACTOR_EMAIL}" in
+            ""|null|*@users.noreply.github.com)
+              while IFS=$'\t' read -r candidate_name candidate_email; do
+                case "${candidate_email}" in
+                  ""|*@users.noreply.github.com) continue ;;
+                  *)
+                    ACTOR_NAME="${candidate_name}"
+                    ACTOR_EMAIL="${candidate_email}"
+                    break
+                    ;;
+                esac
+              done < <(git log -n 50 --format='%an%x09%ae' refs/remotes/origin/main)
+              ;;
+          esac
+          git -C "${WORKTREE}" config user.name "${ACTOR_NAME}"
+          git -C "${WORKTREE}" config user.email "${ACTOR_EMAIL}"
           git -C "${WORKTREE}" add DASHBOARD.md doc/dashboard
           if git -C "${WORKTREE}" diff --cached --quiet; then
             echo "Dashboard files are already up to date."

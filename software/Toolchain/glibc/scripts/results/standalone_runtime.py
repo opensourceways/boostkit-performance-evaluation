@@ -138,7 +138,7 @@ def record_build_info(
     actual_version_file: Path,
     architecture: str,
     run_id: str,
-    gcc_version: str,
+    compiler_gcc_version: str,
     source_url: str,
     benchset: str,
 ) -> None:
@@ -155,7 +155,7 @@ def record_build_info(
             "actual_version": actual_version,
             "architecture": architecture,
             "run_id": run_id,
-            "gcc_version": gcc_version,
+            "gcc_version": compiler_gcc_version,
             "source_url": source_url,
             "source_tarball": f"glibc-{requested_version}.tar.xz",
             "build_command": (

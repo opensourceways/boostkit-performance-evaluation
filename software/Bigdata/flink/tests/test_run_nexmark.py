@@ -6,11 +6,14 @@ import importlib.util
 import json
 import os
 import subprocess
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/run_nexmark.py"
@@ -105,7 +108,7 @@ def test_optimized_standalone_does_not_fall_back_to_base(tmp_path: Path) -> None
     results = tmp_path / "results"
     env = dict(os.environ, PERF_WORK_DIR=str(tmp_path / "private"))
     completed = subprocess.run(
-        ["bash", str(SCRIPT.parents[1] / "flink_test.sh"), "--variant", "optimized",
+        [BASH_BIN, str(SCRIPT.parents[1] / "flink_test.sh"), "--variant", "optimized",
          "--results-dir", str(results)],
         env=env, text=True, capture_output=True, check=False, timeout=30,
     )

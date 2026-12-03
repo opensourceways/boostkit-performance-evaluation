@@ -4,9 +4,12 @@ import json
 import os
 import runpy
 import subprocess
+import shutil
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 ENVOY_DIR = Path(__file__).resolve().parents[1]
 
@@ -53,7 +56,7 @@ def test_stop_preserves_envoy_process_logs(tmp_path: Path) -> None:
         "TEST_SCRIPT": str(ENVOY_DIR / "scripts/stages/stop.sh"),
     }
     subprocess.run(
-        ["bash", "-c", 'source "$TEST_SCRIPT"; stop_envoy_runtime'],
+        [BASH_BIN, "-c", 'source "$TEST_SCRIPT"; stop_envoy_runtime'],
         env=env,
         check=True,
         capture_output=True,
@@ -73,7 +76,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
         "TEST_SCRIPT": str(ENVOY_DIR / "scripts/builders/dispatch.sh"),
     }
     completed = subprocess.run(
-        ["bash", "-c", 'source "$TEST_SCRIPT"; build_envoy'],
+        [BASH_BIN, "-c", 'source "$TEST_SCRIPT"; build_envoy'],
         env=env,
         capture_output=True,
         text=True,
@@ -86,7 +89,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     completed = subprocess.run(
-        ["bash", str(ENVOY_DIR / "envoy_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(ENVOY_DIR / "envoy_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,

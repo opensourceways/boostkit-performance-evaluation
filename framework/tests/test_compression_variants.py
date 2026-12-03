@@ -2,10 +2,13 @@
 
 import os
 import subprocess
+import shutil
 
 import pytest
 
 from catalog import ROOT, validate_case
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 @pytest.mark.parametrize("software", ["lz4", "snappy", "zstd"])
@@ -21,7 +24,7 @@ def test_compression_variant_dispatch(software, tmp_path):
     result_dir = tmp_path / "results"
     completed = subprocess.run(
         [
-            "bash", "-c", 'source "$1"; "build_$2"', "bash",
+            BASH_BIN, "-c", 'source "$1"; "build_$2"', "bash",
             str(case_dir / "scripts" / "builders" / "dispatch.sh"), software,
         ],
         env={
@@ -44,7 +47,7 @@ def test_compression_variant_dispatch(software, tmp_path):
 def test_compression_standalone_rejects_unknown_variant(software):
     script = ROOT / "software" / "HPC" / software / f"{software}_test.sh"
     completed = subprocess.run(
-        ["bash", str(script), "--variant", "unknown"],
+        [BASH_BIN, str(script), "--variant", "unknown"],
         capture_output=True,
         text=True,
         check=False,
@@ -61,7 +64,7 @@ def test_compression_default_results_are_separated(software, version, variant, t
     common = ROOT / "software" / "HPC" / software / "scripts" / "common.sh"
     completed = subprocess.run(
         [
-            "bash", "-c", 'source "$1"; configure_runtime_paths; printf "%s\\n" "$RESULTS_DIR"',
+            BASH_BIN, "-c", 'source "$1"; configure_runtime_paths; printf "%s\\n" "$RESULTS_DIR"',
             "bash", str(common),
         ],
         env={

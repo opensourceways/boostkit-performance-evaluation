@@ -97,7 +97,7 @@ def main() -> int:
         raise SystemExit("usage: parse_google_benchmark.py INPUT_JSON CASES_FILE OUTPUT_JSON")
     try:
         result = normalize(Path(sys.argv[1]), Path(sys.argv[2]))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"[protobuf-parse] ERROR: {exc}", file=sys.stderr)
         return 1
     Path(sys.argv[3]).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

@@ -363,7 +363,9 @@ def test_workflow_consumes_matrix_runner_label_without_duplicates() -> None:
     upload_workflow = (
         ROOT / ".github" / "workflows" / "upload-performance-result-blue.yml"
     ).read_text(encoding="utf-8")
-    inputs = yaml.load(workflow, Loader=yaml.BaseLoader)["on"]["workflow_dispatch"]["inputs"]
+    workflow_data = yaml.safe_load(workflow)
+    on_block = workflow_data.get("on") or workflow_data.get(True)
+    inputs = on_block["workflow_dispatch"]["inputs"]
     software_input = inputs["software"]
     cases, errors = validate_catalog(ROOT)
     assert errors == []

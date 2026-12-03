@@ -3,9 +3,12 @@
 import hashlib
 import os
 import subprocess
+import shutil
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 COMMON = CASE_DIR / "scripts" / "common.sh"
@@ -32,7 +35,7 @@ def test_run_sysbench_uses_private_lua_workload(tmp_path: Path) -> None:
     }
     completed = subprocess.run(
         [
-            "bash", "-c",
+            BASH_BIN, "-c",
             'source "$TEST_SCRIPT"; SYSBENCH_BIN="$TEST_BIN"; '
             'SYSBENCH_LUA_DIR="$TEST_LUA_DIR"; RESULTS_DIR="$TEST_RESULTS_DIR"; '
             'mkdir -p "$RESULTS_DIR/sysbench-runs"; '
@@ -55,7 +58,7 @@ def test_run_sysbench_rejects_fatal_worker_error_even_when_exit_is_zero(tmp_path
     fake_sysbench.write_text('#!/bin/sh\nprintf "FATAL: error 1040: Too many connections\\n"\n', encoding="utf-8")
     fake_sysbench.chmod(0o755)
     completed = subprocess.run(
-        ["bash", "-c", f'source "{COMMON}"; SYSBENCH_BIN="{fake_sysbench}"; '
+        [BASH_BIN, "-c", f'source "{COMMON}"; SYSBENCH_BIN="{fake_sysbench}"; '
          f'SYSBENCH_LUA_DIR="{tmp_path}"; RESULTS_DIR="{tmp_path}"; '
          'mkdir -p "$RESULTS_DIR/sysbench-runs"; run_sysbench read_write 256 0 prepare'],
         capture_output=True, text=True, check=False,
@@ -72,7 +75,7 @@ def test_prepared_table_count_checked_before_snapshot(
     fake_mysql.write_text('#!/bin/sh\nprintf "%s\\n" "$TEST_TABLE_COUNT"\n', encoding="utf-8")
     fake_mysql.chmod(0o755)
     completed = subprocess.run(
-        ["bash", "-c", f'source "{TEST_SH}"; MYSQL_BIN="{fake_mysql}"; '
+        [BASH_BIN, "-c", f'source "{TEST_SH}"; MYSQL_BIN="{fake_mysql}"; '
          'MYSQL_HOST=127.0.0.1; MYSQL_PORT=3307; MYSQL_DB_USER=root; '
          'MYSQL_PASSWORD=test-password; validate_prepared_sysbench_tables'],
         env=os.environ | {"TEST_TABLE_COUNT": str(table_count)},
@@ -104,7 +107,7 @@ def test_instance_resources_are_numbered_and_only_one_is_enabled(tmp_path: Path)
         '"$MYSQL_SNAPSHOT_DIR" "$MYSQL_CONTAINER_NAME"'
     )
     completed = subprocess.run(
-        ["bash", "-c", script], env=environment, capture_output=True, text=True,
+        [BASH_BIN, "-c", script], env=environment, capture_output=True, text=True,
         check=True,
     )
     first, second = completed.stdout.splitlines()
@@ -133,7 +136,7 @@ def test_stop_cleans_only_enabled_instance(tmp_path: Path) -> None:
     }
     completed = subprocess.run(
         [
-            "bash", "-c",
+            BASH_BIN, "-c",
             f'source "{STOP_SH}"; '
             'shutdown_mysql_server() { return 0; }; '
             'remove_mysql_container() { return 0; }; '
@@ -161,7 +164,7 @@ def test_start_visits_only_instance_one(tmp_path: Path) -> None:
     }
     completed = subprocess.run(
         [
-            "bash", "-c",
+            BASH_BIN, "-c",
             f'source "{START_SH}"; '
             'start_mysql_instance() { printf "%s|%s\n" "$MYSQL_INSTANCE_ID" "$SERVICE_DIR"; }; '
             'start_mysql_service',
@@ -216,7 +219,7 @@ def test_single_container_is_limited_and_keeps_sysbench_on_host(
         "DOCKER_TEST_ARCH": "amd64" if os.uname().machine == "x86_64" else "arm64",
     }
     completed = subprocess.run(
-        ["bash", "-c", f'source "{COMMON}"; select_container_cpu_set() {{ printf "288-383 3\\n"; }}; initialize_runtime; require_mysql_container'],
+        [BASH_BIN, "-c", f'source "{COMMON}"; select_container_cpu_set() {{ printf "288-383 3\\n"; }}; initialize_runtime; require_mysql_container'],
         env=environment, capture_output=True, text=True, check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
@@ -251,7 +254,7 @@ def test_rejects_wrong_openeuler_image_release(tmp_path: Path) -> None:
     )
     fake_docker.chmod(0o755)
     completed = subprocess.run(
-        ["bash", "-c", f'source "{COMMON}"; MYSQL_CONTAINER_IMAGE=old-image; verify_mysql_image_release'],
+        [BASH_BIN, "-c", f'source "{COMMON}"; MYSQL_CONTAINER_IMAGE=old-image; verify_mysql_image_release'],
         env=os.environ | {"PATH": f"{tmp_path}:{os.environ['PATH']}"},
         capture_output=True,
         text=True,
@@ -307,7 +310,7 @@ def test_mysql_launch_sets_and_checks_prepared_statement_limit(tmp_path: Path, m
         'launch_mysql_server "$TEST_MODE"'
     )
     completed = subprocess.run(
-        ["bash", "-c", command], env=environment, capture_output=True, text=True
+        [BASH_BIN, "-c", command], env=environment, capture_output=True, text=True
     )
     assert completed.returncode == 0, completed.stderr
     assert "ARG=--max-prepared-stmt-count=1048576" in completed.stdout
@@ -316,7 +319,7 @@ def test_mysql_launch_sets_and_checks_prepared_statement_limit(tmp_path: Path, m
 
     environment["TEST_EFFECTIVE_LIMIT"] = "16382"
     completed = subprocess.run(
-        ["bash", "-c", command], env=environment, capture_output=True, text=True
+        [BASH_BIN, "-c", command], env=environment, capture_output=True, text=True
     )
     assert completed.returncode != 0
     assert "max_prepared_stmt_count is 16382, expected 1048576" in completed.stdout
@@ -325,7 +328,7 @@ def test_mysql_launch_sets_and_checks_prepared_statement_limit(tmp_path: Path, m
     environment["TEST_EFFECTIVE_CONNECTIONS"] = "214"
     environment["TEST_EFFECTIVE_OPEN_FILES"] = "1024"
     completed = subprocess.run(
-        ["bash", "-c", command], env=environment, capture_output=True, text=True,
+        [BASH_BIN, "-c", command], env=environment, capture_output=True, text=True,
     )
     assert completed.returncode != 0
     assert "max_connections is 214, expected at least 2048" in completed.stdout

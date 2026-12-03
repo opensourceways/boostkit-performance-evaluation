@@ -3,8 +3,11 @@
 import json
 import os
 import subprocess
+import shutil
 import sys
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 PARSER = (
     Path(__file__).resolve().parents[1] / "scripts" / "results" / "parse_sonic_bench.py"
@@ -127,7 +130,7 @@ def test_parameters_stay_identical_across_architectures(tmp_path):
 def test_optimized_build_fails_without_running_base_build(tmp_path):
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_sonic_go',
             "bash",
@@ -145,7 +148,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path):
 
 def test_standalone_variant_option_rejects_unknown_values():
     completed = subprocess.run(
-        ["bash", str(CASE_DIR / "sonic_go_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "sonic_go_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,
@@ -177,7 +180,7 @@ def test_base_build_dispatch_loads_the_base_builder(tmp_path):
     results_dir = tmp_path / "results"
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_sonic_go',
             "bash",
@@ -215,7 +218,7 @@ def test_bootstrap_go_ignores_outdated_system_go(tmp_path):
 
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             '''
 source "$1"
@@ -254,7 +257,7 @@ def test_stop_stage_removes_the_private_runtime_directory(tmp_path):
     work_dir = tmp_path / "work"
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; stop_sonic_go_runtime',
             "bash",

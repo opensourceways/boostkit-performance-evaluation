@@ -6,9 +6,12 @@ import json
 import os
 import re
 import subprocess
+import shutil
 from pathlib import Path
 
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = CASE_DIR / "scripts"
@@ -59,7 +62,7 @@ def test_stage_scripts_do_not_depend_on_builder_only_functions() -> None:
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_mysql',
             "bash",
@@ -81,7 +84,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     result = subprocess.run(
-        ["bash", str(CASE_DIR / "mysql_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "mysql_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,

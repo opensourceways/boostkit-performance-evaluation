@@ -29,7 +29,7 @@ def environment_references_run(environment: bytes, root: Path) -> bool:
 def linked_path_references_root(path: Path, root: Path) -> bool:
     try:
         target = os.readlink(path)
-    except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
+    except OSError:
         return False
     target = target.removesuffix(" (deleted)")
     root_text = str(root).rstrip("/")
@@ -39,13 +39,13 @@ def linked_path_references_root(path: Path, root: Path) -> bool:
 def process_references_run(process_dir: Path, root: Path) -> bool:
     try:
         command_line = (process_dir / "cmdline").read_bytes()
-    except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
+    except OSError:
         return False
     if command_line and references_root(command_line, root):
         return True
     try:
         environment = (process_dir / "environ").read_bytes()
-    except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
+    except OSError:
         environment = b""
     if environment_references_run(environment, root):
         return True
@@ -53,7 +53,7 @@ def process_references_run(process_dir: Path, root: Path) -> bool:
         return True
     try:
         file_descriptors = list((process_dir / "fd").iterdir())
-    except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
+    except OSError:
         file_descriptors = []
     return any(linked_path_references_root(descriptor, root) for descriptor in file_descriptors)
 

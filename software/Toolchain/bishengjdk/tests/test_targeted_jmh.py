@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import shutil
 from pathlib import Path
 
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 BENCHMARK_PATH = Path("org/openjdk/bench/vm/compiler/FloatingScalarVectorAbsDiff.java")
@@ -47,7 +50,7 @@ def test_private_microbenchmark_source_is_passed_to_make(tmp_path: Path) -> None
     capture = tmp_path / "make-arguments.txt"
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; run_bishengjdk_benchmarks',
             "bash",
@@ -130,7 +133,7 @@ def test_normalized_parameters_align_across_architectures(tmp_path: Path) -> Non
 def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> None:
     result = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_bishengjdk',
             "bash",
@@ -148,7 +151,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path: Path) -> Non
 
 def test_standalone_variant_option_rejects_unknown_values() -> None:
     result = subprocess.run(
-        ["bash", str(CASE_DIR / "bishengjdk_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "bishengjdk_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,

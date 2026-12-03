@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         scenarios = validate_scenarios(manifest)
-    except (OSError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         return fail(f"cannot load the scenario manifest {args.manifest}: {error}")
 
     cwebp = args.install_dir / "bin" / "cwebp"

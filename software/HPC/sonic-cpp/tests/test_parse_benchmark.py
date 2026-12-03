@@ -3,8 +3,11 @@
 import json
 import os
 import subprocess
+import shutil
 import sys
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 PARSER = (
     Path(__file__).resolve().parents[1] / "scripts" / "results" / "parse_benchmark.py"
@@ -81,7 +84,7 @@ def test_normalizes_official_sonic_scenarios_with_verbatim_names(tmp_path):
 def test_optimized_build_fails_without_running_base_build(tmp_path):
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_sonic_cpp',
             "bash",
@@ -99,7 +102,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path):
 
 def test_standalone_variant_option_rejects_unknown_values():
     completed = subprocess.run(
-        ["bash", str(CASE_DIR / "sonic_cpp_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "sonic_cpp_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,
@@ -158,7 +161,7 @@ def test_base_build_dispatch_preserves_private_workdir_contract(tmp_path):
     version_file = work_dir / "actual-version.txt"
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_sonic_cpp',
             "bash",

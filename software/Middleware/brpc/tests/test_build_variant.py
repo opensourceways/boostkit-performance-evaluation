@@ -2,7 +2,10 @@
 
 import os
 import subprocess
+import shutil
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 
@@ -10,7 +13,7 @@ CASE_DIR = Path(__file__).resolve().parents[1]
 def test_optimized_build_fails_without_running_base_build(tmp_path):
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; build_brpc',
             "bash",
@@ -28,7 +31,7 @@ def test_optimized_build_fails_without_running_base_build(tmp_path):
 
 def test_standalone_variant_option_rejects_unknown_values():
     completed = subprocess.run(
-        ["bash", str(CASE_DIR / "brpc_test.sh"), "--variant", "invalid"],
+        [BASH_BIN, str(CASE_DIR / "brpc_test.sh"), "--variant", "invalid"],
         capture_output=True,
         text=True,
         check=False,
@@ -40,7 +43,7 @@ def test_standalone_variant_option_rejects_unknown_values():
 def test_stop_stage_is_a_noop_without_a_running_service(tmp_path):
     completed = subprocess.run(
         [
-            "bash",
+            BASH_BIN,
             "-c",
             'source "$1"; stop_brpc_service',
             "bash",

@@ -2,10 +2,13 @@
 
 import os
 import subprocess
+import shutil
 
 import pytest
 
 from catalog import ROOT, validate_case
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 CASE_DIR = ROOT / "software" / "HPC" / "protobuf"
@@ -23,7 +26,7 @@ def test_optimized_build_does_not_fall_back_or_create_workdir(tmp_path):
     work_dir = tmp_path / "work"
     result_dir = tmp_path / "results"
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; build_protobuf', "bash",
+        [BASH_BIN, "-c", 'source "$1"; build_protobuf', "bash",
          str(CASE_DIR / "scripts" / "builders" / "dispatch.sh")],
         env={
             **os.environ,
@@ -43,7 +46,7 @@ def test_optimized_build_does_not_fall_back_or_create_workdir(tmp_path):
 
 def test_standalone_rejects_unknown_variant():
     completed = subprocess.run(
-        ["bash", str(CASE_DIR / "protobuf_test.sh"), "--variant", "unknown"],
+        [BASH_BIN, str(CASE_DIR / "protobuf_test.sh"), "--variant", "unknown"],
         capture_output=True,
         text=True,
         check=False,
@@ -55,7 +58,7 @@ def test_standalone_rejects_unknown_variant():
 @pytest.mark.parametrize("variant", ["base", "optimized"])
 def test_default_result_paths_are_separate(variant, tmp_path):
     completed = subprocess.run(
-        ["bash", "-c", 'source "$1"; configure_runtime_paths; printf "%s\\n" "$RESULTS_DIR"',
+        [BASH_BIN, "-c", 'source "$1"; configure_runtime_paths; printf "%s\\n" "$RESULTS_DIR"',
          "bash", str(CASE_DIR / "scripts" / "common.sh")],
         env={
             **os.environ,

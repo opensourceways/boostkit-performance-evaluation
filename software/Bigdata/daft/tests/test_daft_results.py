@@ -7,10 +7,13 @@ import importlib.util
 import json
 import os
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 ROOT = Path(__file__).resolve().parents[1] / "scripts" / "results"
 BASE = Path(__file__).resolve().parents[1] / "scripts" / "builders" / "base.sh"
@@ -98,7 +101,7 @@ def test_single_runner_data_mode_generates_once_and_rejects_partial(tmp_path: Pa
 
     def mode():
         return subprocess.run(
-            ["bash", "-c", f'source "{BASE}"; DAFT_PARQUET="{parquet}"; DAFT_MANIFEST="{manifest}"; select_data_mode; printf "MODE=%s\\n" "$DAFT_PREPARE_DATA"'],
+            [BASH_BIN, "-c", f'source "{BASE}"; DAFT_PARQUET="{parquet}"; DAFT_MANIFEST="{manifest}"; select_data_mode; printf "MODE=%s\\n" "$DAFT_PREPARE_DATA"'],
             env=env, text=True, capture_output=True, check=False,
         )
 
@@ -130,7 +133,7 @@ def test_data_generation_uses_network_aware_container_exec(tmp_path: Path) -> No
         "RESULTS_DIR": str(results),
     }
     completed = subprocess.run(
-        ["bash", "-c", script, "bash", str(BASE)],
+        [BASH_BIN, "-c", script, "bash", str(BASE)],
         env=env, capture_output=True, text=True, check=False,
     )
     assert completed.returncode == 40

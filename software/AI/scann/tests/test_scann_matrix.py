@@ -5,10 +5,13 @@ from __future__ import annotations
 import importlib.util
 import math
 import subprocess
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 CASE_DIR = Path(__file__).resolve().parents[1]
@@ -91,7 +94,7 @@ def test_stage_scripts_can_source_common_more_than_once() -> None:
         'test "$ANNB_REVISION" = "$2"'
     )
     subprocess.run(
-        ["bash", "-c", command, "bash", str(scripts), MODULE.REVISION],
+        [BASH_BIN, "-c", command, "bash", str(scripts), MODULE.REVISION],
         check=True,
     )
 

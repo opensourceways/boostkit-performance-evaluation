@@ -2,8 +2,11 @@
 
 import os
 import subprocess
+import shutil
 import tomllib
 from pathlib import Path
+
+BASH_BIN = shutil.which("bash") or "/usr/bin/bash"
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -13,7 +16,7 @@ def test_private_cargo_mirror(tmp_path: Path) -> None:
     environment = os.environ.copy()
     environment["PERF_WORK_DIR"] = str(tmp_path)
     subprocess.run(
-        ["bash", "-c", 'source "$1"; prepare_cargo_mirror', "bash", str(SCRIPTS / "builders/base.sh")],
+        [BASH_BIN, "-c", 'source "$1"; prepare_cargo_mirror', "bash", str(SCRIPTS / "builders/base.sh")],
         check=True,
         env=environment,
     )
@@ -32,7 +35,7 @@ LANCE_CONTAINER_NAME=test-container
 container_exec true
 """
     output = subprocess.check_output(
-        ["bash", "-c", command, "bash", str(SCRIPTS / "common.sh"), str(tmp_path)],
+        [BASH_BIN, "-c", command, "bash", str(SCRIPTS / "common.sh"), str(tmp_path)],
         text=True,
     )
     assert "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup" in output
@@ -54,7 +57,7 @@ container_exec() { printf '%s\\n' "$*"; }
 install_pinned_rust_toolchain
 """
     output = subprocess.check_output(
-        ["bash", "-c", command, "bash", str(SCRIPTS / "builders/base.sh"),
+        [BASH_BIN, "-c", command, "bash", str(SCRIPTS / "builders/base.sh"),
          str(source), str(tmp_path)],
         text=True,
     )
@@ -77,7 +80,7 @@ container_exec() {
 build_lance_base
 """
     result = subprocess.run(
-        ["bash", "-c", command, "bash", str(SCRIPTS / "builders/base.sh")],
+        [BASH_BIN, "-c", command, "bash", str(SCRIPTS / "builders/base.sh")],
         text=True,
         capture_output=True,
         check=False,
